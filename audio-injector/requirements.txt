@@ -1,0 +1,10 @@
+# requirements.txt — audio-injector v1.0
+# Python 3.11 target (see GOTCHA 5 — avoid 3.13)
+# Pin all versions — do not use bare package names in production
+
+flask==3.0.3
+gunicorn==23.0.0
+yt-dlp==2025.1.15
+websockets==13.1
+python-dotenv==1.0.1
+requests==2.32.3

@@ -1,0 +1,18 @@
+# render.yaml — wordly-lab v1.0
+# Render deployment config for audio-injector
+# Docs: https://render.com/docs/render-yaml-spec
+
+services:
+  - type: web
+    name: wordly-audio-injector
+    env: python
+    region: oregon
+    plan: free
+    rootDir: audio-injector
+    buildCommand: "apt-get install -y ffmpeg && pip install -r requirements.txt"
+    startCommand: "gunicorn app:app --timeout 120 --workers 1"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: PORT
+        generateValue: false

@@ -1,0 +1,662 @@
+<!-- index.html — v1.0 — Wordly Audio Injector UI -->
+<!-- Industrial/utilitarian aesthetic — internal tool -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordly Audio Injector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Reset & Variables ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0d0f0e;
+      --surface:    #141716;
+      --border:     #2a2e2b;
+      --border-dim: #1e2220;
+      --text:       #d4dbd5;
+      --text-dim:   #5c6b5e;
+      --text-muted: #3a4a3c;
+      --accent:     #00e676;
+      --accent-dim: #004d26;
+      --warn:       #ffab40;
+      --err:        #ff5252;
+      --success:    #00e676;
+      --radius:     4px;
+      --mono:       'JetBrains Mono', monospace;
+      --display:    'Syne', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* ── Layout ────────────────────────────────────────── */
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ── Header ────────────────────────────────────────── */
+    header {
+      padding: 32px 0 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .logo {
+      font-family: var(--display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 2px;
+    }
+
+    /* ── Main ──────────────────────────────────────────── */
+    main {
+      padding: 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* ── Cards / Sections ──────────────────────────────── */
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 10px 16px;
+      background: var(--border-dim);
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .card-body {
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ── Form Elements ─────────────────────────────────── */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    label .required {
+      color: var(--accent);
+      margin-left: 2px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 9px 12px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* ── Source Tabs ───────────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab:last-child { border-right: none; }
+
+    .tab.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Drop Zone ─────────────────────────────────────── */
+    .dropzone {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.drag-over {
+      border-color: var(--accent);
+      background: rgba(0, 230, 118, 0.03);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dropzone-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .dropzone-label strong {
+      color: var(--accent);
+    }
+
+    .dropzone-label .formats {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    #file-name {
+      font-size: 11px;
+      color: var(--accent);
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    /* ── Buttons ───────────────────────────────────────── */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 11px 22px;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .btn-primary:hover:not(:disabled) { opacity: 0.88; }
+
+    .btn-stop {
+      background: transparent;
+      border: 1px solid var(--err);
+      color: var(--err);
+    }
+
+    .btn-stop:hover:not(:disabled) { background: rgba(255, 82, 82, 0.08); }
+
+    /* ── Status Log ────────────────────────────────────── */
+    .log {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      height: 220px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.8;
+      scroll-behavior: smooth;
+    }
+
+    .log::-webkit-scrollbar { width: 4px; }
+    .log::-webkit-scrollbar-track { background: transparent; }
+    .log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .log-line { display: flex; gap: 10px; }
+
+    .log-time { color: var(--text-muted); flex-shrink: 0; }
+
+    .log-msg { color: var(--text); }
+    .log-msg.success { color: var(--success); }
+    .log-msg.error   { color: var(--err); }
+    .log-msg.warning { color: var(--warn); }
+    .log-msg.info    { color: var(--text); }
+
+    .log-empty {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ── Status Indicator ──────────────────────────────── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.3s;
+    }
+
+    .indicator.active {
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+      animation: pulse 1.5s infinite;
+    }
+
+    .indicator.error { background: var(--err); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    /* ── Error Banner ──────────────────────────────────── */
+    .error-banner {
+      display: none;
+      background: rgba(255, 82, 82, 0.08);
+      border: 1px solid var(--err);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      color: var(--err);
+      font-size: 12px;
+    }
+
+    .error-banner.visible { display: block; }
+
+    /* ── Footer ────────────────────────────────────────── */
+    footer {
+      padding: 16px 0;
+      border-top: 1px solid var(--border-dim);
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── Responsive ────────────────────────────────────── */
+    @media (max-width: 520px) {
+      .field-row { grid-template-columns: 1fr; }
+      .btn-row { flex-direction: column; }
+      .btn { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <header>
+    <div class="logo">Wordly<span>.</span>Inject</div>
+    <div class="tag">Audio Injector v1.0</div>
+  </header>
+
+  <main>
+
+    <!-- Error banner -->
+    <div class="error-banner" id="error-banner"></div>
+
+    <!-- Session config -->
+    <div class="card">
+      <div class="card-header">Session Config</div>
+      <div class="card-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Session ID <span class="required">*</span></label>
+            <input type="text" id="session-id" placeholder="ABCD-1234" maxlength="9" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label>Passcode</label>
+            <input type="password" id="passcode" placeholder="Leave blank if none" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audio source -->
+    <div class="card">
+      <div class="card-header">Audio Source</div>
+      <div class="card-body">
+
+        <div class="tabs">
+          <button class="tab active" data-tab="file">File Upload</button>
+          <button class="tab" data-tab="url">Direct URL</button>
+          <button class="tab" data-tab="yt">YouTube / Vimeo</button>
+        </div>
+
+        <!-- File upload panel -->
+        <div class="tab-panel active" id="panel-file">
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="file-input" accept=".mp3,.mp4,.wav,.m4a,.aac,.ogg,.flac" />
+            <div class="dropzone-label">
+              <strong>Click to browse</strong> or drag a file here
+              <div class="formats">MP3 · MP4 · WAV · M4A · AAC · OGG · FLAC</div>
+            </div>
+            <div id="file-name"></div>
+          </div>
+        </div>
+
+        <!-- Direct URL panel -->
+        <div class="tab-panel" id="panel-url">
+          <div class="field">
+            <label>Audio / Video URL</label>
+            <input type="url" id="url-direct" placeholder="https://example.com/audio.mp3" />
+          </div>
+        </div>
+
+        <!-- YouTube / Vimeo panel -->
+        <div class="tab-panel" id="panel-yt">
+          <div class="field">
+            <label>YouTube or Vimeo URL</label>
+            <input type="url" id="url-yt" placeholder="https://www.youtube.com/watch?v=..." />
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-start">&#9654; Start Stream</button>
+      <button class="btn btn-stop" id="btn-stop" disabled>&#9632; Stop</button>
+    </div>
+
+    <!-- Status log -->
+    <div class="card">
+      <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+        <span>Stream Log</span>
+        <div class="status-bar">
+          <div class="indicator" id="indicator"></div>
+          <span id="status-label">Idle</span>
+        </div>
+      </div>
+      <div class="log" id="log">
+        <span class="log-empty">Waiting to start...</span>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <span>wordly-lab · internal POC</span>
+    <span id="footer-session"></span>
+  </footer>
+</div>
+
+<script>
+  // ── State ───────────────────────────────────────────────
+  let activeTab = 'file';
+  let sseSource = null;
+  let isRunning = false;
+
+  // ── Tab switching ───────────────────────────────────────
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      activeTab = tab.dataset.tab;
+      document.getElementById(`panel-${activeTab}`).classList.add('active');
+    });
+  });
+
+  // ── File drop zone ──────────────────────────────────────
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('file-input');
+  const fileNameEl = document.getElementById('file-name');
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) {
+      fileNameEl.textContent = fileInput.files[0].name;
+    }
+  });
+
+  dropzone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropzone.classList.add('drag-over');
+  });
+
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));
+
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropzone.classList.remove('drag-over');
+    const files = e.dataTransfer.files;
+    if (files.length) {
+      fileInput.files = files;
+      fileNameEl.textContent = files[0].name;
+    }
+  });
+
+  // ── Session ID auto-format ──────────────────────────────
+  document.getElementById('session-id').addEventListener('input', function () {
+    let val = this.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (val.length > 4) val = val.slice(0, 4) + '-' + val.slice(4, 8);
+    this.value = val;
+  });
+
+  // ── Log helpers ─────────────────────────────────────────
+  function clearLog() {
+    document.getElementById('log').innerHTML = '';
+  }
+
+  function appendLog(message, level) {
+    if (!message || level === 'ping') return;
+    const log = document.getElementById('log');
+    const now = new Date().toLocaleTimeString('en-US', { hour12: false });
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.innerHTML = `
+      <span class="log-time">${now}</span>
+      <span class="log-msg ${level}">${escapeHtml(message)}</span>
+    `;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── Status indicator ────────────────────────────────────
+  function setStatus(state, label) {
+    const ind = document.getElementById('indicator');
+    const lbl = document.getElementById('status-label');
+    ind.className = 'indicator' + (state ? ` ${state}` : '');
+    lbl.textContent = label;
+  }
+
+  // ── Error banner ────────────────────────────────────────
+  function showError(msg) {
+    const el = document.getElementById('error-banner');
+    el.textContent = msg;
+    el.classList.add('visible');
+  }
+
+  function clearError() {
+    const el = document.getElementById('error-banner');
+    el.textContent = '';
+    el.classList.remove('visible');
+  }
+
+  // ── SSE connection ──────────────────────────────────────
+  function startSSE() {
+    if (sseSource) sseSource.close();
+    sseSource = new EventSource('/status');
+    sseSource.onmessage = e => {
+      const data = JSON.parse(e.data);
+      appendLog(data.message, data.level);
+      if (data.level === 'error') setStatus('error', 'Error');
+      if (data.message === 'Session ended.') {
+        setRunning(false);
+        setStatus('', 'Idle');
+      }
+    };
+    sseSource.onerror = () => {
+      if (isRunning) appendLog('Status connection lost. Stream may still be active.', 'warning');
+    };
+  }
+
+  // ── Running state ───────────────────────────────────────
+  function setRunning(running) {
+    isRunning = running;
+    document.getElementById('btn-start').disabled = running;
+    document.getElementById('btn-stop').disabled = !running;
+    if (!running && sseSource) {
+      sseSource.close();
+      sseSource = null;
+    }
+  }
+
+  // ── Start ───────────────────────────────────────────────
+  document.getElementById('btn-start').addEventListener('click', async () => {
+    clearError();
+    clearLog();
+
+    const sessionId = document.getElementById('session-id').value.trim();
+    const passcode  = document.getElementById('passcode').value.trim();
+
+    if (!sessionId) { showError('Session ID is required.'); return; }
+
+    const formData = new FormData();
+    formData.append('session_id', sessionId);
+    formData.append('passcode', passcode);
+
+    if (activeTab === 'file') {
+      const file = document.getElementById('file-input').files[0];
+      if (!file) { showError('Select a file first.'); return; }
+      formData.append('file_upload', file);
+    } else if (activeTab === 'url') {
+      const url = document.getElementById('url-direct').value.trim();
+      if (!url) { showError('Enter a URL.'); return; }
+      formData.append('url_source', url);
+    } else {
+      const url = document.getElementById('url-yt').value.trim();
+      if (!url) { showError('Enter a YouTube or Vimeo URL.'); return; }
+      formData.append('url_source', url);
+    }
+
+    setRunning(true);
+    setStatus('active', 'Starting...');
+    startSSE();
+
+    const resp = await fetch('/start', { method: 'POST', body: formData });
+    const data = await resp.json();
+
+    if (!resp.ok) {
+      showError(data.error || 'Failed to start stream.');
+      setRunning(false);
+      setStatus('error', 'Error');
+      return;
+    }
+
+    document.getElementById('footer-session').textContent = `session: ${data.session_id}`;
+    setStatus('active', 'Streaming');
+    appendLog(`Stream started — session ${data.session_id}`, 'success');
+  });
+
+  // ── Stop ────────────────────────────────────────────────
+  document.getElementById('btn-stop').addEventListener('click', async () => {
+    await fetch('/stop', { method: 'POST' });
+    setRunning(false);
+    setStatus('', 'Stopped');
+  });
+</script>
+</body>
+</html>
