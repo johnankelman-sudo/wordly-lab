@@ -1,5 +1,5 @@
 # render.yaml — wordly-lab v1.0
-# Render deployment config for audio-injector
+# Render deployment config for audio-injector + bucket-list
 # Docs: https://render.com/docs/render-yaml-spec
 
 services:
@@ -14,5 +14,27 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
+      - key: PORT
+        generateValue: false
+
+  - type: web
+    name: family-bucket-list
+    env: python
+    region: oregon
+    plan: free
+    rootDir: bucket-list
+    buildCommand: "cd frontend && npm ci && npm run build && cd .. && pip install -r requirements.txt"
+    startCommand: "gunicorn app:app --timeout 60 --workers 1"
+    disk:
+      name: bucket-list-db
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DB_PATH
+        value: /data/bucket_list.db
       - key: PORT
         generateValue: false
